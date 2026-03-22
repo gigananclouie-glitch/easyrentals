@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rental Monitoring System</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      background:
+        radial-gradient(circle at top left, rgba(96,165,250,0.18), transparent 30%),
+        radial-gradient(circle at top right, rgba(52,211,153,0.18), transparent 28%),
+        linear-gradient(180deg, #f8fafc 0%, #eef2ff 100%);
+    }
+
+    .glass {
+      background: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255,255,255,0.7);
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+    }
+
+    .soft-card {
+      background: rgba(255,255,255,0.82);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255,255,255,0.75);
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+    }
+
+    .input-ui {
+      background: rgba(255,255,255,0.88);
+      border: 1px solid rgba(203,213,225,0.9);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.9);
+    }
+
+    .input-ui:focus {
+      outline: none;
+      border-color: rgba(96,165,250,0.9);
+      box-shadow: 0 0 0 4px rgba(96,165,250,0.14);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #2563eb, #3b82f6);
+      box-shadow: 0 10px 18px rgba(37,99,235,0.22);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 14px 22px rgba(37,99,235,0.24);
+    }
+
+    .btn-success {
+      background: linear-gradient(135deg, #059669, #10b981);
+      box-shadow: 0 10px 18px rgba(5,150,105,0.22);
+    }
+
+    .btn-success:hover {
+      transform: translateY(-1px);
+    }
+
+    .btn-warn {
+      background: linear-gradient(135deg, #f59e0b, #fbbf24);
+      box-shadow: 0 8px 16px rgba(245,158,11,0.2);
+    }
+
+    .btn-danger {
+      background: linear-gradient(135deg, #ef4444, #fb7185);
+      box-shadow: 0 8px 16px rgba(239,68,68,0.2);
+    }
+
+    .btn-neutral {
+      background: linear-gradient(135deg, #0f172a, #334155);
+      box-shadow: 0 10px 18px rgba(15,23,42,0.18);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 9999px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+    }
+
+    .status-booked {
+      background: rgba(59,130,246,0.12);
+      color: #2563eb;
+    }
+
+    .status-delivered {
+      background: rgba(245,158,11,0.14);
+      color: #b45309;
+    }
+
+    .status-picked {
+      background: rgba(244,63,94,0.12);
+      color: #e11d48;
+    }
+
+    .status-completed {
+      background: rgba(16,185,129,0.14);
+      color: #059669;
+    }
+
+    .table-row:hover {
+      background: rgba(248,250,252,0.8);
+    }
+  </style>
+</head>
+<body class="min-h-screen text-slate-800">
+  <div class="max-w-7xl mx-auto px-4 py-8 md:px-6 lg:px-8">
+    <!-- Header -->
+    <div class="glass rounded-[28px] p-6 md:p-8 mb-6">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div>
+          <p class="text-sm font-medium text-slate-500 mb-2">Operations Dashboard</p>
+          <h1 class="text-3xl md:text-5xl font-semibold tracking-tight text-slate-900">
+            Easy Rentals Monitoring System
+          </h1>
+          <p class="text-slate-500 mt-3 max-w-2xl">
+            A modern interface for managing table and chair inventory, bookings, delivery flow, and recognized income.
+          </p>
+        </div>
+
+        <div class="soft-card rounded-3xl px-5 py-4 min-w-[220px]">
+          <p class="text-xs uppercase tracking-[0.18em] text-slate-400">Business Snapshot</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
+      <div class="soft-card rounded-[26px] p-5">
+        <p class="text-sm text-slate-500">Available Chairs</p>
+        <h2 id="chairs" class="text-4xl font-semibold mt-3 tracking-tight">0</h2>
+        <p class="text-xs text-slate-400 mt-2">Ready for active bookings</p>
+      </div>
+
+      <div class="soft-card rounded-[26px] p-5">
+        <p class="text-sm text-slate-500">Available Tables</p>
+        <h2 id="tables" class="text-4xl font-semibold mt-3 tracking-tight">0</h2>
+        <p class="text-xs text-slate-400 mt-2">Live remaining inventory</p>
+      </div>
+
+      <div class="soft-card rounded-[26px] p-5">
+        <p class="text-sm text-slate-500">Monthly Income</p>
+        <h2 id="monthlyIncome" class="text-4xl font-semibold mt-3 tracking-tight text-emerald-600">₱0.00</h2>
+        <p class="text-xs text-slate-400 mt-2">Recognized only when completed</p>
+      </div>
+
+      <div class="soft-card rounded-[26px] p-5">
+        <p class="text-sm text-slate-500">Total Income</p>
+        <h2 id="totalIncome" class="text-4xl font-semibold mt-3 tracking-tight text-blue-600">₱0.00</h2>
+        <p class="text-xs text-slate-400 mt-2">Cumulative completed bookings</p>
+      </div>
+    </div>
+
+    <!-- Forms -->
+    <div class="grid grid-cols-1 xl:grid-cols-3 gap-6 mb-6">
+      <!-- Inventory -->
+      <section class="glass rounded-[28px] p-6">
+        <div class="mb-5">
+          <p class="text-xs uppercase tracking-[0.18em] text-slate-400">Inventory</p>
+          <h2 class="text-2xl font-semibold text-slate-900 mt-2">Inventory Setup</h2>
+          <p class="text-sm text-slate-500 mt-2">
+            Declare the total quantity of chairs and tables owned by the business.
+          </p>
+        </div>
+
+        <div class="space-y-4">
+          <div>
+            <label class="block text-sm font-medium text-slate-600 mb-2">Total Chairs</label>
+            <input
+              type="number"
+              id="chairInput"
+              placeholder="Enter total chairs"
+              class="input-ui w-full rounded-2xl px-4 py-3.5 text-slate-800 transition"
+            />
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-slate-600 mb-2">Total Tables</label>
+            <input
+              type="number"
+              id="tableInput"
+              placeholder="Enter total tables"
+              class="input-ui w-full rounded-2xl px-4 py-3.5 text-slate-800 transition"
+            />
+          </div>
+
+          <button
+            onclick="saveInventory()"
+            class="btn-success w-full text-white font-medium rounded-2xl px-5 py-3.5 transition duration-200"
+          >
+            Save Inventory
+          </button>
+        </div>
+      </section>
+
+      <!-- Booking -->
+      <section class="glass rounded-[28px] p-6 xl:col-span-2">
+        <div class="mb-5">
+          <p class="text-xs uppercase tracking-[0.18em] text-slate-400">Booking Management</p>
+          <h2 class="text-2xl font-semibold text-slate-900 mt-2">Create New Booking</h2>
+          <p class="text-sm text-slate-500 mt-2">
+            Register rental details, assigned inventory, rental dates, and manually entered total cost.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="md:col-span-2">
+            <label class="block text-sm font-medium text-slate-600 mb-2">Customer Name</label>
+            <input
+              id="customer"
+              placeholder="Enter customer name"
+              class="input-ui w-full rounded-2xl px-4 py-3.5 transition"
+            />
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-slate-600 mb-2">Rental Start Date</label>
+            <input
+              type="date"
+              id="dateFrom"
+              class="input-ui w-full rounded-2xl px-4 py-3.5 transition"
+            />
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-slate-600 mb-2">Rental End Date</label>
+            <input
+              type="date"
+              id="dateTo"
+              class="input-ui w-full rounded-2xl px-4 py-3.5 transition"
+            />
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-slate-600 mb-2">Number of Chairs</label>
+            <input
+              type="number"
+              id="bookChairs"
+              placeholder="0"
+              class="input-ui w-full rounded-2xl px-4 py-3.5 transition"
+            />
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-slate-600 mb-2">Number of Tables</label>
+            <input
+              type="number"
+              id="bookTables"
+              placeholder="0"
+              class="input-ui w-full rounded-2xl px-4 py-3.5 transition"
+            />
+          </div>
+
+          <div class="md:col-span-2">
+            <label class="block text-sm font-medium text-slate-600 mb-2">Total Rental Cost</label>
+            <input
+              type="number"
+              id="totalCost"
+              placeholder="Enter agreed rental price"
+              class="input-ui w-full rounded-2xl px-4 py-3.5 transition"
+            />
+          </div>
+        </div>
+
+        <button
+          onclick="addBooking()"
+          class="btn-primary mt-5 text-white font-medium rounded-2xl px-6 py-3.5 transition duration-200"
+        >
+          Add Booking
+        </button>
+      </section>
+    </div>
+
+    <!-- Table -->
+    <section class="glass rounded-[28px] p-6">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-5">
+        <div>
+          <p class="text-xs uppercase tracking-[0.18em] text-slate-400">Rental Records</p>
+          <h2 class="text-2xl font-semibold text-slate-900 mt-2">Bookings Overview</h2>
+        </div>
+
+        <div class="soft-card rounded-2xl px-4 py-3">
+          <p class="text-xs text-slate-400">Recognition Rule</p>
+          <p class="text-sm font-medium text-slate-700">Income counts only on Completed</p>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full min-w-[980px] text-sm">
+          <thead>
+            <tr class="border-b border-slate-200/80 text-slate-500">
+              <th class="text-left py-4 pr-4 font-medium">Customer</th>
+              <th class="text-left py-4 pr-4 font-medium">Rental Date</th>
+              <th class="text-left py-4 pr-4 font-medium">Items</th>
+              <th class="text-left py-4 pr-4 font-medium">Status</th>
+              <th class="text-left py-4 pr-4 font-medium">Total Cost</th>
+              <th class="text-left py-4 pr-4 font-medium">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="bookingList" class="text-slate-700"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    function loadData() {
+      const inventory = getAvailableItems();
+      document.getElementById("chairs").innerText = inventory.chairs;
+      document.getElementById("tables").innerText = inventory.tables;
+
+      document.getElementById("chairInput").value = localStorage.getItem("chairs") || "";
+      document.getElementById("tableInput").value = localStorage.getItem("tables") || "";
+
+      displayBookings();
+      updateIncome();
+    }
+
+    function saveInventory() {
+      const chairs = parseInt(document.getElementById("chairInput").value) || 0;
+      const tables = parseInt(document.getElementById("tableInput").value) || 0;
+
+      localStorage.setItem("chairs", chairs);
+      localStorage.setItem("tables", tables);
+
+      loadData();
+      alert("Inventory saved successfully.");
+    }
+
+    function getBookings() {
+      return JSON.parse(localStorage.getItem("bookings")) || [];
+    }
+
+    function saveBookings(bookings) {
+      localStorage.setItem("bookings", JSON.stringify(bookings));
+    }
+
+    function getAvailableItems() {
+      let totalChairs = parseInt(localStorage.getItem("chairs")) || 0;
+      let totalTables = parseInt(localStorage.getItem("tables")) || 0;
+
+      let bookings = getBookings();
+
+      let usedChairs = bookings
+        .filter(b => b.status !== "Completed")
+        .reduce((sum, b) => sum + (parseInt(b.chairs) || 0), 0);
+
+      let usedTables = bookings
+        .filter(b => b.status !== "Completed")
+        .reduce((sum, b) => sum + (parseInt(b.tables) || 0), 0);
+
+      return {
+        chairs: totalChairs - usedChairs,
+        tables: totalTables - usedTables
+      };
+    }
+
+    function addBooking() {
+      let customer = document.getElementById("customer").value.trim();
+      let dateFrom = document.getElementById("dateFrom").value;
+      let dateTo = document.getElementById("dateTo").value;
+      let chairs = parseInt(document.getElementById("bookChairs").value) || 0;
+      let tables = parseInt(document.getElementById("bookTables").value) || 0;
+      let totalCost = parseFloat(document.getElementById("totalCost").value) || 0;
+
+      if (!customer || !dateFrom || !dateTo) {
+        alert("Please complete all booking details.");
+        return;
+      }
+
+      if (chairs <= 0 && tables <= 0) {
+        alert("Please enter at least one item to rent.");
+        return;
+      }
+
+      if (totalCost <= 0) {
+        alert("Please enter the total rental cost.");
+        return;
+      }
+
+      let available = getAvailableItems();
+
+      if (chairs > available.chairs || tables > available.tables) {
+        alert("Not enough available inventory.");
+        return;
+      }
+
+      let bookings = getBookings();
+
+      bookings.push({
+        customer,
+        dateFrom,
+        dateTo,
+        chairs,
+        tables,
+        status: "Booked",
+        totalCost: Number(totalCost)
+      });
+
+      saveBookings(bookings);
+
+      document.getElementById("customer").value = "";
+      document.getElementById("dateFrom").value = "";
+      document.getElementById("dateTo").value = "";
+      document.getElementById("bookChairs").value = "";
+      document.getElementById("bookTables").value = "";
+      document.getElementById("totalCost").value = "";
+
+      loadData();
+    }
+
+    function getStatusClass(status) {
+      if (status === "Booked") return "status-pill status-booked";
+      if (status === "Delivered") return "status-pill status-delivered";
+      if (status === "Picked Up") return "status-pill status-picked";
+      if (status === "Completed") return "status-pill status-completed";
+      return "status-pill status-booked";
+    }
+
+    function displayBookings() {
+      let bookings = getBookings();
+      let list = document.getElementById("bookingList");
+      list.innerHTML = "";
+
+      if (bookings.length === 0) {
+        list.innerHTML = `
+          <tr>
+            <td colspan="6" class="py-10 text-center text-slate-400">
+              No bookings yet.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      bookings.forEach((b, i) => {
+        list.innerHTML += `
+          <tr class="table-row border-b border-slate-100/80 transition">
+            <td class="py-4 pr-4 font-medium text-slate-900">${b.customer}</td>
+            <td class="py-4 pr-4">${b.dateFrom} to ${b.dateTo}</td>
+            <td class="py-4 pr-4">${b.chairs} chairs, ${b.tables} tables</td>
+            <td class="py-4 pr-4">
+              <span class="${getStatusClass(b.status)}">${b.status}</span>
+            </td>
+            <td class="py-4 pr-4 font-medium">₱${Number(b.totalCost || 0).toFixed(2)}</td>
+            <td class="py-4 pr-4">
+              <div class="flex flex-wrap gap-2">
+                <button onclick="markDelivered(${i})" class="btn-warn text-white px-3.5 py-2 rounded-xl text-xs font-medium transition">
+                  Deliver
+                </button>
+                <button onclick="markPickedUp(${i})" class="btn-danger text-white px-3.5 py-2 rounded-xl text-xs font-medium transition">
+                  Pick Up
+                </button>
+                <button onclick="markCompleted(${i})" class="btn-neutral text-white px-3.5 py-2 rounded-xl text-xs font-medium transition">
+                  Completed
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      });
+    }
+
+    function markDelivered(index) {
+      let bookings = getBookings();
+      bookings[index].status = "Delivered";
+      saveBookings(bookings);
+      loadData();
+    }
+
+    function markPickedUp(index) {
+      let bookings = getBookings();
+      bookings[index].status = "Picked Up";
+      saveBookings(bookings);
+      loadData();
+    }
+
+    function markCompleted(index) {
+      let bookings = getBookings();
+      bookings[index].status = "Completed";
+      bookings[index].totalCost = Number(bookings[index].totalCost) || 0;
+      saveBookings(bookings);
+      loadData();
+    }
+
+    function updateIncome() {
+      let bookings = getBookings();
+
+      let completedBookings = bookings.filter(b => b.status === "Completed");
+
+      let totalIncome = completedBookings.reduce(
+        (sum, b) => sum + (Number(b.totalCost) || 0),
+        0
+      );
+
+      let now = new Date();
+      let currentMonth = now.getMonth();
+      let currentYear = now.getFullYear();
+
+      let monthlyIncome = completedBookings
+        .filter(b => {
+          let bookingDate = new Date(b.dateFrom);
+          return (
+            bookingDate.getMonth() === currentMonth &&
+            bookingDate.getFullYear() === currentYear
+          );
+        })
+        .reduce((sum, b) => sum + (Number(b.totalCost) || 0), 0);
+
+      document.getElementById("totalIncome").innerText = `₱${totalIncome.toFixed(2)}`;
+      document.getElementById("monthlyIncome").innerText = `₱${monthlyIncome.toFixed(2)}`;
+    }
+
+    window.onload = loadData;
+  </script>
+</body>
+</html>
